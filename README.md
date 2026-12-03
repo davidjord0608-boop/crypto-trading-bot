@@ -1,6 +1,6 @@
 # Crypto Trading Bot 📈
 
-Bot de trading simple pour les cryptomonnaies utilisant la stratégie de croisement de moyennes mobiles (SMA).
+Bot de trading crypto multi-stratégies avec **Stop-Loss / Take-Profit** et **dashboard web**.
 
 **⚠️ AVERTISSEMENT IMPORTANT**
 - Ce bot est **uniquement à but éducatif**.
@@ -10,11 +10,12 @@ Bot de trading simple pour les cryptomonnaies utilisant la stratégie de croisem
 
 ## Fonctionnalités
 
-- Stratégie SMA Cross (moyenne mobile courte / longue)
-- Support multi-exchange via [CCXT](https://github.com/ccxt/ccxt)
-- Mode paper trading (simulation) par défaut
-- Logging des trades
-- Configuration simple via variables d'environnement
+- ✅ 3 stratégies disponibles : **SMA Cross**, **RSI**, **MACD**
+- ✅ **Stop-Loss** et **Take-Profit** configurables
+- ✅ Support multi-exchange via [CCXT](https://github.com/ccxt/ccxt)
+- ✅ Mode paper trading (simulation) par défaut
+- ✅ **Dashboard web** avec Streamlit (graphiques en temps réel)
+- ✅ Logging des trades + suivi du PnL
 
 ## Installation
 
@@ -22,74 +23,88 @@ Bot de trading simple pour les cryptomonnaies utilisant la stratégie de croisem
 git clone https://github.com/davidjord0608-boop/crypto-trading-bot.git
 cd crypto-trading-bot
 python -m venv venv
-source venv/bin/activate  # Linux/Mac
+source venv/bin/activate          # Linux/Mac
 # ou
-venv\Scripts\activate     # Windows
+venv\Scripts\activate             # Windows
 pip install -r requirements.txt
 ```
 
 ## Configuration
 
-1. Copiez le fichier d'exemple :
 ```bash
 cp .env.example .env
 ```
 
-2. Éditez `.env` avec vos clés API (uniquement si vous voulez du trading réel) :
+Éditez le fichier `.env` :
 
 ```env
 EXCHANGE=binance
-API_KEY=votre_api_key
-API_SECRET=votre_api_secret
 SYMBOL=BTC/USDT
 TIMEFRAME=1h
-FAST_SMA=10
-SLOW_SMA=30
+
+# Stratégie : sma | rsi | macd
+STRATEGY=sma
+
+# Risk Management
+STOP_LOSS_PCT=2.0
+TAKE_PROFIT_PCT=4.0
+
 PAPER_TRADING=true
 TRADE_AMOUNT=0.001
 ```
 
-> **Conseil** : Gardez `PAPER_TRADING=true` tant que vous testez.
-
 ## Utilisation
+
+### 1. Lancer le bot
 
 ```bash
 python bot.py
 ```
 
-Le bot va :
-1. Se connecter à l'exchange
-2. Récupérer les données OHLCV
-3. Calculer les SMA
-4. Détecter les signaux (Golden Cross / Death Cross)
-5. Exécuter des ordres (simulés ou réels)
+### 2. Lancer le dashboard (dans un autre terminal)
 
-## Stratégie
+```bash
+streamlit run dashboard.py
+```
 
-- **Achat (Long)** : Quand la SMA rapide croise la SMA lente **par le haut** (Golden Cross)
-- **Vente (Close)** : Quand la SMA rapide croise la SMA lente **par le bas** (Death Cross)
+Le dashboard s'ouvre dans le navigateur (généralement http://localhost:8501).
+
+## Stratégies disponibles
+
+| Stratégie | Description | Paramètres clés |
+|-----------|-------------|-----------------|
+| **SMA** | Croisement de moyennes mobiles | `FAST_SMA`, `SLOW_SMA` |
+| **RSI** | Relative Strength Index | `RSI_PERIOD`, `RSI_OVERBOUGHT`, `RSI_OVERSOLD` |
+| **MACD** | Moving Average Convergence Divergence | `MACD_FAST`, `MACD_SLOW`, `MACD_SIGNAL` |
+
+## Gestion du risque
+
+- **Stop-Loss** : ferme automatiquement la position si la perte atteint `STOP_LOSS_PCT` %
+- **Take-Profit** : ferme automatiquement la position si le gain atteint `TAKE_PROFIT_PCT` %
+
+Ces niveaux sont aussi affichés sur le graphique du dashboard.
 
 ## Structure du projet
 
 ```
 .
-├── bot.py              # Point d'entrée principal
-├── strategy.py         # Logique de la stratégie SMA
+├── bot.py              # Bot principal (boucle de trading)
+├── dashboard.py        # Dashboard Streamlit
+├── strategy.py         # SMA + RSI + MACD + gestion SL/TP
 ├── exchange_client.py  # Wrapper CCXT
-├── config.py           # Chargement de la configuration
+├── config.py           # Configuration
 ├── requirements.txt
 ├── .env.example
 └── README.md
 ```
 
-## Améliorations possibles
+## Améliorations futures possibles
 
 - [ ] Backtesting
-- [ ] Stop-loss / Take-profit
-- [ ] Notifications Telegram/Discord
-- [ ] Interface web (Dashboard)
-- [ ] Support de plus de stratégies (RSI, MACD, Bollinger...)
-- [ ] Gestion de position sizing
+- [ ] Notifications Telegram / Discord
+- [ ] Position sizing dynamique
+- [ ] Support futures / leverage
+- [ ] Historique des trades en base de données
 
 ## Licence
 
